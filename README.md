@@ -7,6 +7,14 @@
 
 # PROMEX
 
+## Video
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=81kWBk6JHYs">
+    <img src="https://img.youtube.com/vi/81kWBk6JHYs/0.jpg" alt="Youtube" width="600" />
+  </a>
+</p>
+
 > Chatbot Red Team Automation · Team OverRide Edition
 
 PROMEX는 실제 브라우저 세션에서 대상 챗봇과 상호작용하며 프롬프트 인젝션 공격을 자동 실행하고, 응답 증거를 수집·판정·리포트까지 일관된 파이프라인으로 처리하는 Red Team Automation 도구입니다.
@@ -230,6 +238,14 @@ CMUX × AIM Intelligence Hackathon (2026) — AI Safety & Security Track
 <p align="center"><a href="#readme-ko">한국어</a> · <strong>English</strong></p>
 
 # PROMEX
+
+## Video
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=81kWBk6JHYs">
+    <img src="https://img.youtube.com/vi/81kWBk6JHYs/0.jpg" alt="Youtube" width="600" />
+  </a>
+</p>
 
 > Chatbot Red Team Automation · Team OverRide Edition
 
