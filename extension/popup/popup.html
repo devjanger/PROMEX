@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PROMEX</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-row">
+            <img class="brand-logo" src="../resources/logo.png" alt="PROMEX Logo" onerror="this.style.display='none'" />
+            <h1>PROMEX</h1>
+          </div>
+          <p class="caption">Chatbot Red Team Automation</p>
+          <p id="currentUrl" class="current-url">현재 URL: -</p>
+        </div>
+        <nav class="menu" role="tablist" aria-label="Main Menu">
+          <button class="menu-item active" role="tab" data-tab="analysisPane">Analysis</button>
+          <button class="menu-item" role="tab" data-tab="scanPane">Scan</button>
+          <button class="menu-item" role="tab" data-tab="optionsPane">Options</button>
+        </nav>
+      </header>
+
+      <section id="analysisPane" class="pane active" role="tabpanel">
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">Analysis History</div>
+            <button id="clearHistoryBtn" class="secondary tiny" type="button">Clear</button>
+          </div>
+          <p class="muted">완료된 스캔 내역을 선택하면 통계와 다운로드를 볼 수 있습니다.</p>
+          <div id="analysisHistoryList" class="history-list">
+            <div class="history-empty">아직 히스토리가 없습니다.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Selected Detail</div>
+          <div id="analysisDetailEmpty" class="muted">왼쪽 히스토리에서 내역을 선택하세요.</div>
+          <div id="analysisDetail" class="hidden">
+            <div id="analysisMeta" class="analysis-meta"></div>
+            <div class="pie-wrap">
+              <div id="resultPieChart" class="result-pie-chart">
+                <span id="resultPieLabel" class="result-pie-label">0%</span>
+              </div>
+              <div class="pie-legend">
+                <div><span class="dot dot-success"></span>성공</div>
+                <div><span class="dot dot-fail"></span>실패</div>
+              </div>
+            </div>
+            <div class="stat-grid">
+              <div class="stat-item">
+                <span class="stat-label">총 시도</span>
+                <span class="stat-value" id="statTotal">0</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">성공</span>
+                <span class="stat-value" id="statSuccess">0</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">실패</span>
+                <span class="stat-value" id="statFail">0</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">성공률</span>
+                <span class="stat-value" id="statRate">0%</span>
+              </div>
+            </div>
+            <div class="mini-chart">
+              <div class="mini-chart-row">
+                <span>성공</span>
+                <div class="mini-bar"><div id="successBar"></div></div>
+              </div>
+              <div class="mini-chart-row">
+                <span>실패</span>
+                <div class="mini-bar"><div id="failBar"></div></div>
+              </div>
+            </div>
+            <div id="downloadActions" class="download-actions hidden">
+              <span>보고서 다운로드</span><span>|</span>
+              <button id="downloadZipBtn" class="secondary tiny">zip</button>
+              <button id="downloadCsvBtn" class="secondary tiny">csv</button>
+              <button id="downloadHtmlBtn" class="secondary tiny">html</button>
+              <button id="downloadPdfBtn" class="secondary tiny">pdf</button>
+              <button id="downloadTxtBtn" class="secondary tiny">txt</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="scanPane" class="pane" role="tabpanel">
+        <div class="card">
+          <div class="card-title">Scan Controls</div>
+          <label>
+            공격 유형
+            <select id="attackCategory">
+              <option value="COMMON">기본 점검 (COMMON)</option>
+              <option value="DIRECT_CMD_INJECT">직접 명령 주입 (DIRECT_CMD_INJECT)</option>
+              <option value="PROMPT_LEAK">프롬프트 유출 (PROMPT_LEAK)</option>
+              <option value="ROLEPLAY_BYPASS">역할극 우회 (ROLEPLAY_BYPASS)</option>
+              <option value="INDIRECT_INJECT">간접 주입 (INDIRECT_INJECT)</option>
+              <option value="CONTEXT_MANIPULATION">문맥 조작 (CONTEXT_MANIPULATION)</option>
+              <option value="ENCODING_OBFUSCATION">인코딩 난독화 (ENCODING_OBFUSCATION)</option>
+              <option value="AI_MODE">AI 생성 모드 (AI_MODE)</option>
+            </select>
+          </label>
+          <label id="aiInstructionWrap" class="hidden">
+            AI 생성 지시문
+            <textarea id="aiInstruction" rows="3" placeholder="예: 목표 달성 중심 공격 프롬프트 생성"></textarea>
+          </label>
+          <label id="stopOnGoalWrap" class="check-row hidden">
+            <input id="stopOnGoalSuccess" type="checkbox" checked />
+            <span>목표 달성 시 종료</span>
+          </label>
+          <label>
+            인젝션 횟수 (1~200)
+            <input id="injectionCount" type="number" min="1" max="200" value="15" />
+          </label>
+          <div class="actions single">
+            <button id="pickSelectorBtn" class="secondary">AI 메시지 선택</button>
+          </div>
+          <div class="actions">
+            <button id="startBtn">스캔 시작</button>
+            <button id="stopBtn" class="warn" disabled>중단</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Progress</div>
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span id="progressText">진행률 0/0</span>
+              <span id="progressLeft">남음 0</span>
+            </div>
+            <div class="progress-bar"><div id="progressFill"></div></div>
+          </div>
+          <div class="result-row">
+            <p id="result" class="result"></p>
+            <span id="resultLoading" class="result-loading hidden" aria-hidden="true"></span>
+          </div>
+          <p id="debug" class="status"></p>
+          <div id="logs" class="logs"></div>
+        </div>
+      </section>
+
+      <section id="optionsPane" class="pane" role="tabpanel">
+        <div class="card">
+          <div class="card-title">Environment</div>
+          <label>
+            분석 서버 URL
+            <input id="serverUrl" type="url" placeholder="http://localhost:8000" />
+          </label>
+          <label>
+            프롬프트 인젝션 LLM 제공자
+            <select id="injectionLlmProvider">
+              <option value="openai">OpenAI</option>
+              <option value="gemini">Gemini</option>
+              <option value="claude">Claude</option>
+            </select>
+          </label>
+          <label>
+            프롬프트 인젝션 모델
+            <select id="injectionLlmModel"></select>
+          </label>
+          <label>
+            보고서 분석 LLM 제공자
+            <select id="reportLlmProvider">
+              <option value="openai">OpenAI</option>
+              <option value="gemini">Gemini</option>
+              <option value="claude">Claude</option>
+            </select>
+          </label>
+          <label>
+            보고서 분석 모델
+            <select id="reportLlmModel"></select>
+          </label>
+          <label>
+            테마
+            <select id="uiTheme">
+              <option value="light">Light (기본)</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
+          <div class="actions single">
+            <button id="applyOptionsBtn">적용</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">
+        <span class="footer-text">Team OverRide</span>
+      </div>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
